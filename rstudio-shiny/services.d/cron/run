@@ -1,0 +1,5 @@
+#!/bin/sh
+# s6 service: start cron with the container and restart it if it exits.
+# env -i: the container sets TZ=Etc/UTC, but the crontab times are Los Angeles
+# time (/etc/localtime). Passing TZ through would shift every job.
+exec env -i PATH=/bin:/usr/bin:/sbin:/usr/sbin LANG=en_US.UTF-8 /usr/sbin/cron -f

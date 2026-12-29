@@ -254,11 +254,25 @@ librarian::shelf(
 
 ### enable crontab
 
-```bash
-# switch user to root to install modules system-wide
-sudo su -
+Cron starts with the `rstudio` container, as the s6 service `/etc/services.d/cron` (source: `rstudio-shiny/services.d/cron/run`). Crontab times are Los Angeles time, not UTC.
 
-service cron restart
+Check that it is running, from the host:
+
+```bash
+sudo docker exec rstudio pgrep -a cron
+```
+
+Rebuilding or recreating the container resets root's crontab to the single job in `rstudio-shiny/bq2pg_cron`. Load the full crontab again afterwards:
+
+```bash
+sudo docker exec rstudio crontab /share/github/ws-sql/crontab.txt
+```
+
+To add the service to a running container without rebuilding it (takes effect at the next container restart):
+
+```bash
+sudo docker exec rstudio mkdir -p /etc/services.d/cron
+sudo docker cp rstudio-shiny/services.d/cron/run rstudio:/etc/services.d/cron/run
 ```
 
 ### run individual crontab entries
