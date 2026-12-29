@@ -80,4 +80,6 @@ COPY bq2pg_cron /etc/cron.d/bq2pg_cron
 RUN chmod 0644 /etc/cron.d/bq2pg_cron
 RUN crontab /etc/cron.d/bq2pg_cron
 RUN touch /share/bq2pg_log.txt
-RUN service cron start
+# start cron on every container start (a RUN step only starts it during the build)
+COPY services.d/cron/run /etc/services.d/cron/run
+RUN chmod 0755 /etc/services.d/cron/run
